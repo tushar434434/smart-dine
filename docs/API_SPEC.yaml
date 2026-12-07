@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: SmartDine Multi-Tenant SaaS API
+  version: 1.0.0
+  description: Production REST API for SmartDine QR Restaurant Ordering & Management
+servers:
+  - url: http://localhost:4000/api/v1
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiSuccess:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data: { type: object }
+    ApiError:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        code: { type: string }
+paths:
+  /auth/register:
+    post:
+      summary: Register a restaurant owner and initial restaurant tenant
+      tags: [Auth]
+      responses:
+        '201': { description: Created }
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT + rotating refresh token
+      tags: [Auth]
+      responses:
+        '200': { description: OK }
+  /public/qr/{token}:
+    get:
+      summary: Resolve table QR token, create/resume TableSession, and return public menu
+      tags: [Public]
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Menu and session token returned }
+  /public/orders:
+    post:
+      summary: Create a new customer order (Idempotency-Key required)
+      tags: [Orders]
+      responses:
+        '201': { description: Order created in PENDING_APPROVAL }
+  /orders/{id}/approve:
+    post:
+      summary: Approve a pending order (Restaurant Owner/Admin)
+      security: [{ BearerAuth: [] }]
+      tags: [Orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Order accepted }
+  /orders/{id}/payment:
+    post:
+      summary: Initiate Razorpay payment order for an accepted order
+      tags: [Payments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Razorpay checkout payload }
+  /webhooks/razorpay:
+    post:
+      summary: Idempotent Razorpay webhook receiver (raw body HMAC verified)
+      tags: [Payments]
+      responses:
+        '200': { description: Event acknowledged }
