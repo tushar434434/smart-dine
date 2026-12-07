@@ -108,7 +108,7 @@ router.patch(
   async (req, res, next) => {
     try {
       const db = getTenantPrisma(req.tenant!.restaurantId);
-      const item = await db.menuItem.findFirst({ where: { id: req.params.id, deletedAt: null } });
+      const item = await db.menuItem.findFirst({ where: { id: String(req.params.id), deletedAt: null } });
       if (!item) throw Errors.notFound('Menu item not found');
 
       const availability = await prisma.menuItemAvailability.upsert({

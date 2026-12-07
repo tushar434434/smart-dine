@@ -217,7 +217,7 @@ router.get('/orders', requireAuth, resolveTenantContext(['RESTAURANT_OWNER', 'RE
 router.post('/orders/:id/approve', requireAuth, resolveTenantContext(['RESTAURANT_OWNER']), async (req, res, next) => {
   try {
     const db = getTenantPrisma(req.tenant!.restaurantId);
-    const order = await db.order.findFirst({ where: { id: req.params.id } });
+    const order = await db.order.findFirst({ where: { id: String(req.params.id) } });
     if (!order) throw Errors.notFound('Order not found');
     if (!canTransitionOrderStatus(order.status, 'ACCEPTED')) {
       throw Errors.conflict(`Cannot approve order in status ${order.status}`, 'INVALID_STATE_TRANSITION');
@@ -245,7 +245,7 @@ router.post('/orders/:id/approve', requireAuth, resolveTenantContext(['RESTAURAN
 router.post('/orders/:id/reject', requireAuth, resolveTenantContext(['RESTAURANT_OWNER']), validateBody(rejectSchema), async (req, res, next) => {
   try {
     const db = getTenantPrisma(req.tenant!.restaurantId);
-    const order = await db.order.findFirst({ where: { id: req.params.id } });
+    const order = await db.order.findFirst({ where: { id: String(req.params.id) } });
     if (!order) throw Errors.notFound('Order not found');
     if (!canTransitionOrderStatus(order.status, 'REJECTED')) {
       throw Errors.conflict(`Cannot reject order in status ${order.status}`, 'INVALID_STATE_TRANSITION');
@@ -283,7 +283,7 @@ router.patch(
   async (req, res, next) => {
     try {
       const db = getTenantPrisma(req.tenant!.restaurantId);
-      const order = await db.order.findFirst({ where: { id: req.params.id } });
+      const order = await db.order.findFirst({ where: { id: String(req.params.id) } });
       if (!order) throw Errors.notFound('Order not found');
 
       const nextStatus = req.body.status as OrderStatus;

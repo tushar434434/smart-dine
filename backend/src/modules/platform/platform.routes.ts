@@ -28,7 +28,7 @@ router.get('/platform/restaurants', async (_req, res, next) => {
 router.patch('/platform/restaurants/:id/status', validateBody(statusSchema), async (req, res, next) => {
   try {
     const updated = await prisma.restaurant.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: { status: req.body.status },
     });
     return sendSuccess(res, updated, 'Restaurant status updated');

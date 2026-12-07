@@ -67,7 +67,7 @@ router.get('/reviews', requireAuth, resolveTenantContext(['RESTAURANT_OWNER', 'R
 router.post('/reviews/:id/reply', requireAuth, resolveTenantContext(['RESTAURANT_OWNER']), validateBody(replySchema), async (req, res, next) => {
   try {
     const db = getTenantPrisma(req.tenant!.restaurantId);
-    const review = await db.review.findFirst({ where: { id: req.params.id } });
+    const review = await db.review.findFirst({ where: { id: String(req.params.id) } });
     if (!review) throw Errors.notFound('Review not found');
 
     const reply = await prisma.reviewReply.create({

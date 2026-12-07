@@ -56,7 +56,7 @@ router.get('/tables', requireAuth, resolveTenantContext(['RESTAURANT_OWNER', 'RE
 router.post('/tables/:id/qr', requireAuth, resolveTenantContext(['RESTAURANT_OWNER']), async (req, res, next) => {
   try {
     const db = getTenantPrisma(req.tenant!.restaurantId);
-    const table = await db.restaurantTable.findFirst({ where: { id: req.params.id, deletedAt: null } });
+    const table = await db.restaurantTable.findFirst({ where: { id: String(req.params.id), deletedAt: null } });
     if (!table) throw Errors.notFound('Table not found');
 
     const newQrToken = generateSecureToken(32);
